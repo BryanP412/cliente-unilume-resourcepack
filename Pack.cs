@@ -80,21 +80,30 @@ public class Pack {
         File.Move(source, ready);
     }
 
-    public static IEnumerable<string> Search(string roaming) {
-        if (String.IsNullOrEmpty(roaming)) yield break;
-        foreach (var folder in new DirectoryInfo(roaming).EnumerateDirectories(".*", SearchOption.TopDirectoryOnly)
-                     .Where(d => d.Name.StartsWith(".", StringComparison.Ordinal) &&
-                                 (d.Attributes & FileAttributes.ReparsePoint) == 0)
-                     .OrderByDescending(d => d.Name.Equals(".minecraft", StringComparison.OrdinalIgnoreCase))) {
-            string packs = Path.Combine(folder.FullName, "resourcepacks");
-            if (Directory.Exists(packs) && (File.GetAttributes(packs) & FileAttributes.ReparsePoint) != 0) continue;
-            yield return packs;
-        }
+    public static bool IsPackFolder(string name) {
+        return String.Equals(name, "resourcepacks", StringComparison.OrdinalIgnoreCase)
+            || String.Equals(name, "resourcepack", StringComparison.OrdinalIgnoreCase);
     }
 
-    public static bool IsGame(string packs) {
-        var dir = Path.GetDirectoryName(packs);
-        return Path.GetFileName(dir).Equals(".minecraft", StringComparison.OrdinalIgnoreCase)
-            || Directory.Exists(packs) || File.Exists(Path.Combine(dir, "options.txt"));
+    public static IEnumerable<string> Search(string roaming) {
+        if (String.IsNullOrEmpty(roaming) || !Directory.Exists(roaming)) yield break;
+        var roots = new DirectoryInfo(roaming).EnumerateDirectories(".*", SearchOption.TopDirectoryOnly)
+            .Where(d => d.Name.StartsWith(".", StringComparison.Ordinal) &&
+                        (d.Attributes & FileAttributes.ReparsePoint) == 0)
+            .OrderByDescending(d => d.Name.Equals(".minecraft", StringComparison.OrdinalIgnoreCase));
+        var pending = new Queue<DirectoryInfo>(roots);
+        while (pending.Count > 0) {
+            var dir = pending.Dequeue();
+            if (IsPackFolder(dir.Name)) {
+                yield return dir.FullName;
+                continue;
+            }
+            try {
+                foreach (var child in dir.EnumerateDirectories()) {
+                    if ((child.Attributes & FileAttributes.ReparsePoint) == 0) pending.Enqueue(child);
+                }
+            } catch (UnauthorizedAccessException) { continue; }
+              catch (IOException) { continue; }
+        }
     }
 }

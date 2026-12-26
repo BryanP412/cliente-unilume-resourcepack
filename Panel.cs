@@ -46,7 +46,7 @@ public class Panel {
                 dialog.Description = "Elige la carpeta del juego (.minecraft), de la instancia o de resourcepacks.";
                 if (dialog.ShowDialog() != Forms.DialogResult.OK) return;
                 string path = dialog.SelectedPath;
-                if (!String.Equals(Path.GetFileName(path),"resourcepacks",StringComparison.OrdinalIgnoreCase))
+                if (!Pack.IsPackFolder(Path.GetFileName(path)))
                     path = Path.Combine(path,"resourcepacks");
                 Add(path);
                 folders.SelectedItem = path;
@@ -68,18 +68,17 @@ public class Panel {
         Update();
         try {
             var paths = await Task.Run(() => Pack.Search(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData))
-                .OrderByDescending(Pack.IsGame).ToList());
+                .ToList());
             if (!installing) {
-                int games = paths.Count(Pack.IsGame);
-                result.Text = paths.Count == 0 ? "No hay carpetas con punto en Roaming. Pulsa Elegir… para buscar manualmente."
-                    : games == 0 ? (paths.Count == 1 ? "Solo se encontró " + Path.GetFileName(Path.GetDirectoryName(paths[0])) : "Se encontraron " + paths.Count + " carpetas") + ". No se detectó Minecraft."
-                    : "Carpetas en Roaming: " + paths.Count + "  ·  Posibles instalaciones: " + games;
+                result.Text = paths.Count == 0 ? "No se encontró ninguna carpeta de recursos dentro de las carpetas con punto de Roaming."
+                    : paths.Count == 1 ? "Carpeta encontrada: " + paths[0].Substring(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData).Length + 1)
+                    : "Carpetas de recursos encontradas: " + paths.Count + ". Elige la de tu partida.";
                 var previous = Dir;
                 folders.Items.Clear();
                 foreach (var path in paths) Add(path);
                 if (previous != null && paths.Contains(previous)) folders.SelectedItem = previous;
-                else if (paths.Count > 0 && Pack.IsGame(paths[0])) folders.SelectedIndex = 0;
-                else folders.ToolTip = "Elige una carpeta de Roaming que empiece por punto.";
+                else if (paths.Count > 0) folders.SelectedIndex = 0;
+                else folders.ToolTip = "Pulsa Elegir… para seleccionar la carpeta manualmente.";
                 if (manual && paths.Count > 0) {
                     folders.Focus();
                     folders.IsDropDownOpen = true;
@@ -149,3 +148,4 @@ public class Panel {
     [STAThread]
     public static void Main() { new Application().Run(new Panel().window); }
 }
+
