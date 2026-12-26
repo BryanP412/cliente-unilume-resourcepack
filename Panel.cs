@@ -52,7 +52,7 @@ public class Panel {
                 folders.SelectedItem = path;
             }
         };
-        scan.Click += delegate { Search(); };
+        scan.Click += delegate { Search(true); };
         check.Click += delegate { Check(); };
         install.Click += delegate { Install(); };
         window.Loaded += delegate { Search(); Check(); };
@@ -60,7 +60,9 @@ public class Panel {
     void Add(string path) {
         if (!folders.Items.Cast<string>().Contains(path,StringComparer.OrdinalIgnoreCase)) folders.Items.Add(path);
     }
-    async void Search() {
+    async void Search(bool manual = false) {
+        var result = Get<TextBlock>("SearchResult");
+        result.Text = "Buscando en Roaming…";
         searching = true;
         scan.IsEnabled = false;
         Update();
@@ -68,14 +70,22 @@ public class Panel {
             var paths = await Task.Run(() => Pack.Search(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData))
                 .OrderByDescending(Pack.IsGame).ToList());
             if (!installing) {
+                int games = paths.Count(Pack.IsGame);
+                result.Text = paths.Count == 0 ? "No hay carpetas con punto en Roaming. Pulsa Elegir… para buscar manualmente."
+                    : games == 0 ? (paths.Count == 1 ? "Solo se encontró " + Path.GetFileName(Path.GetDirectoryName(paths[0])) : "Se encontraron " + paths.Count + " carpetas") + ". No se detectó Minecraft."
+                    : "Carpetas en Roaming: " + paths.Count + "  ·  Posibles instalaciones: " + games;
                 var previous = Dir;
                 folders.Items.Clear();
                 foreach (var path in paths) Add(path);
                 if (previous != null && paths.Contains(previous)) folders.SelectedItem = previous;
                 else if (paths.Count > 0 && Pack.IsGame(paths[0])) folders.SelectedIndex = 0;
                 else folders.ToolTip = "Elige una carpeta de Roaming que empiece por punto.";
+                if (manual && paths.Count > 0) {
+                    folders.Focus();
+                    folders.IsDropDownOpen = true;
+                }
             }
-        } catch (Exception ex) { error = ex.Message; }
+        } catch (Exception ex) { result.Text = "Error al buscar en Roaming. " + ex.Message; }
         searching = false;
         scan.IsEnabled = !installing;
         Update();
@@ -111,7 +121,7 @@ public class Panel {
         latest.ToolTip = latest.Text;
         bool same = release != null && version == release.tag_name;
         check.IsEnabled = !checking;
-        install.IsEnabled = release != null && Dir != null && !same && !checking && !reading;
+        install.IsEnabled = release != null && Dir != null && !same && !checking && !reading && !searching;
         install.Content = same ? "Al día" : version == null ? "Instalar" : version == "" ? "Reemplazar" : "Actualizar";
         info.Foreground = Brushes.LightGray;
         info.Text = error ?? (Dir == null ? (searching ? "Buscando en Roaming…" : "Elige la carpeta del juego en la lista o pulsa Elegir…")

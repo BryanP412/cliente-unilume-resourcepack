@@ -55,7 +55,7 @@
         </ControlTemplate></ToggleButton.Template>
        </ToggleButton>
        <TextBlock IsHitTestVisible="False" Margin="12,0,34,0" VerticalAlignment="Center" Text="{Binding SelectedItem, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=Seleccionar…}"/>
-       <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True">
+       <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" AllowsTransparency="True">
         <Border Background="#181818" BorderBrush="#444444" BorderThickness="1" Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
          <ScrollViewer MaxHeight="200" HorizontalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
         </Border>
@@ -65,13 +65,14 @@
     </ComboBox.Template>
     <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem">
      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
-      <Border Name="row" Background="#181818" Padding="10"><ContentPresenter/></Border>
+      <Border Name="row" Background="#181818" Padding="10"><ContentPresenter TextElement.Foreground="#EEEEEE"/></Border>
       <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="row" Property="Background" Value="#414141"/></Trigger></ControlTemplate.Triggers>
      </ControlTemplate></Setter.Value></Setter>
     </Style></ComboBox.ItemContainerStyle>
    </ComboBox>
   </DockPanel>
-  <TextBlock Name="Info" Margin="0,14,0,14" TextWrapping="Wrap" MinHeight="40" Foreground="#BBBBBB"/>
+  <TextBlock Name="SearchResult" Foreground="#AAFFAA" TextWrapping="Wrap" Margin="0,12,0,0"/>
+  <TextBlock Name="Info" Margin="0,6,0,14" TextWrapping="Wrap" MinHeight="40" Foreground="#BBBBBB"/>
   <DockPanel>
    <Button Name="Scan" Content="Buscar en Roaming" Margin="0,0,10,0"/>
    <Button Name="Check" Content="Comprobar versión" Margin="0,0,10,0"/>
@@ -79,4 +80,3 @@
   </DockPanel>
  </StackPanel>
 </Window>
-
