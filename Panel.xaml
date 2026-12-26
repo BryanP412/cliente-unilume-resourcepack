@@ -1,0 +1,82 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ Title="Unilume · Resourcepack" Width="640" SizeToContent="Height" ResizeMode="CanMinimize" WindowStyle="None"
+ WindowStartupLocation="CenterScreen" Background="#050505" Foreground="#EEEEEE" FontFamily="Segoe UI" FontSize="14">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="16,10"/>
+   <Setter Property="Background" Value="#181818"/><Setter Property="Foreground" Value="#EEEEEE"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Name="frame" CornerRadius="7" BorderBrush="#393939" BorderThickness="1" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="frame" Property="Opacity" Value=".76"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="frame" Property="Opacity" Value=".42"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+ </Window.Resources>
+ <StackPanel Margin="28,12,28,26">
+  <DockPanel Name="Header" Background="Transparent" Margin="0,0,0,18">
+   <Image Name="Logo" Width="44" Height="44"/>
+   <TextBlock VerticalAlignment="Center" FontWeight="Bold" Margin="12,0" Text="U N I L U M E"/>
+   <Button DockPanel.Dock="Right" Name="CloseWindow" Content="✕" ToolTip="Cerrar" Padding="11,6" Margin="6,4,0,4"/>
+   <Button DockPanel.Dock="Right" Name="Minimize" Content="─" ToolTip="Minimizar" Padding="11,6" Margin="16,4,0,4"/>
+   <TextBlock VerticalAlignment="Center" FontFamily="Consolas" Foreground="#AAAAAA" TextAlignment="Right" Text="MINECRAFT  /  JAVA"/>
+  </DockPanel>
+  <Border Background="#101010" BorderBrush="#292929" BorderThickness="1" CornerRadius="12">
+   <Grid Height="180" ClipToBounds="True">
+    <Image Name="Hero" Width="330" HorizontalAlignment="Right" Opacity=".34" Stretch="UniformToFill"/>
+    <StackPanel Margin="24,18">
+     <TextBlock FontSize="36" FontWeight="Bold" Text="Resourcepack"/>
+     <UniformGrid Columns="2" Width="350" HorizontalAlignment="Left" Margin="0,22,0,0">
+      <StackPanel><TextBlock Foreground="#AAAAAA" FontFamily="Consolas" Text="VERSIÓN ACTUAL"/>
+       <TextBlock Name="Current" FontSize="20" Margin="0,5,8,0" Text="—"/></StackPanel>
+      <StackPanel><TextBlock Foreground="#AAAAAA" FontFamily="Consolas" Text="ÚLTIMA VERSIÓN"/>
+       <TextBlock Name="Latest" Foreground="#AAFFAA" FontSize="20" Margin="0,5,0,0" Text="—"/></StackPanel>
+     </UniformGrid>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <TextBlock Margin="0,24,0,10" FontWeight="SemiBold" Text="Carpeta de resourcepacks"/>
+  <DockPanel>
+   <Button Name="Browse" DockPanel.Dock="Right" Margin="10,0,0,0" Content="Elegir…"/>
+   <ComboBox Name="Folders" MaxDropDownHeight="200" Foreground="#EEEEEE">
+    <ComboBox.Template>
+     <ControlTemplate TargetType="ComboBox">
+      <Grid>
+       <ToggleButton Focusable="False" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+        <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+         <Border Background="#141414" BorderBrush="#393939" BorderThickness="1" CornerRadius="7">
+          <TextBlock Text="⌄" Margin="12,0" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#BBBBBB"/>
+         </Border>
+        </ControlTemplate></ToggleButton.Template>
+       </ToggleButton>
+       <TextBlock IsHitTestVisible="False" Margin="12,0,34,0" VerticalAlignment="Center" Text="{Binding SelectedItem, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue=Seleccionar…}"/>
+       <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True">
+        <Border Background="#181818" BorderBrush="#444444" BorderThickness="1" Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+         <ScrollViewer MaxHeight="200" HorizontalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+     </ControlTemplate>
+    </ComboBox.Template>
+    <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem">
+     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+      <Border Name="row" Background="#181818" Padding="10"><ContentPresenter/></Border>
+      <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="row" Property="Background" Value="#414141"/></Trigger></ControlTemplate.Triggers>
+     </ControlTemplate></Setter.Value></Setter>
+    </Style></ComboBox.ItemContainerStyle>
+   </ComboBox>
+  </DockPanel>
+  <TextBlock Name="Info" Margin="0,14,0,14" TextWrapping="Wrap" MinHeight="40" Foreground="#BBBBBB"/>
+  <DockPanel>
+   <Button Name="Scan" Content="Buscar en Roaming" Margin="0,0,10,0"/>
+   <Button Name="Check" Content="Comprobar versión" Margin="0,0,10,0"/>
+   <Button Name="Install" Background="#EEEEEE" Foreground="#080808" Content="Instalar" IsEnabled="False"/>
+  </DockPanel>
+ </StackPanel>
+</Window>
+
