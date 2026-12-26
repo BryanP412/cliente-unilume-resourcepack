@@ -18,6 +18,10 @@ public class Panel {
     Button install, check, scan, browse;
     TextBlock current, latest, info;
     Pack release;
+    Launcher upgrade;
+    bool updating, checkingLauncher;
+    Button launcherButton;
+    TextBlock launcherStatus;
     string version, error;
     bool checking, reading, installing;
     bool searching;
@@ -31,6 +35,11 @@ public class Panel {
         current = Get<TextBlock>("Current");
         latest = Get<TextBlock>("Latest");
         info = Get<TextBlock>("Info");
+        launcherButton = Get<Button>("LauncherButton");
+        launcherStatus = Get<TextBlock>("LauncherStatus");
+        Get<TextBlock>("LauncherVersion").Text = "Launcher  v" + Launcher.Current.ToString(3);
+        launcherButton.Click += delegate { if (upgrade == null) CheckLauncher(); else Upgrade(); };
+        window.Closing += (s,e) => { if (updating) e.Cancel = true; };
         install = Get<Button>("Install");
         check = Get<Button>("Check");
         scan = Get<Button>("Scan");
@@ -55,7 +64,7 @@ public class Panel {
         scan.Click += delegate { Search(true); };
         check.Click += delegate { Check(); };
         install.Click += delegate { Install(); };
-        window.Loaded += delegate { Search(); Check(); };
+        window.Loaded += delegate { Search(); Check(); CheckLauncher(); };
     }
     void Add(string path) {
         if (!folders.Items.Cast<string>().Contains(path,StringComparer.OrdinalIgnoreCase)) folders.Items.Add(path);
@@ -103,6 +112,45 @@ public class Panel {
         reading = false;
         Update();
     }
+    async void CheckLauncher() {
+        checkingLauncher = true;
+        launcherButton.IsEnabled = false;
+        launcherStatus.Foreground = Brushes.LightGray;
+        launcherStatus.Text = "Consultando GitHub…";
+        try {
+            upgrade = await Task.Run(() => Launcher.Latest());
+            if (upgrade != null) {
+                launcherStatus.Text = "Nueva versión disponible: " + upgrade.tag_name;
+                launcherStatus.Foreground = Brushes.LightGreen;
+                launcherButton.Content = "Actualizar launcher";
+            } else launcherStatus.Text = "No hay versiones nuevas publicadas.";
+        } catch (Exception ex) {
+            launcherStatus.Text = "No se pudo comprobar la versión. " + ex.Message;
+            launcherStatus.Foreground = Brushes.LightSalmon;
+        }
+        checkingLauncher = false;
+        launcherButton.IsEnabled = !installing;
+    }
+
+    async void Upgrade() {
+        if (installing || updating || upgrade == null) return;
+        if (MessageBox.Show(window, "¿Descargar " + upgrade.tag_name + " desde GitHub y reiniciar el launcher?",
+            "Actualizar Unilume", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        updating = true;
+        window.IsEnabled = false;
+        launcherStatus.Text = "Descargando y verificando la actualización…";
+        try {
+            await Task.Run(() => upgrade.Install());
+            updating = false;
+            window.Close();
+        } catch (Exception ex) {
+            updating = false;
+            window.IsEnabled = true;
+            launcherStatus.Text = "No se pudo actualizar. " + ex.Message;
+            launcherStatus.Foreground = Brushes.LightSalmon;
+        }
+    }
+
     async void Check() {
         checking = true;
         error = null;
@@ -134,6 +182,7 @@ public class Panel {
         string path = Dir;
         if (version == "" && MessageBox.Show(window,"¿Reemplazar el Unilume.zip existente?","Unilume",MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
         installing = true;
+        launcherButton.IsEnabled = false;
         error = null;
         scan.IsEnabled = check.IsEnabled = browse.IsEnabled = folders.IsEnabled = install.IsEnabled = false;
         info.Text = "Descargando y comprobando el pack…";
@@ -142,10 +191,10 @@ public class Panel {
             version = release.tag_name;
         } catch (Exception ex) { error = ex.Message; }
         installing = false;
+        launcherButton.IsEnabled = !checkingLauncher;
         scan.IsEnabled = browse.IsEnabled = folders.IsEnabled = true;
         Update();
     }
     [STAThread]
     public static void Main() { new Application().Run(new Panel().window); }
 }
-

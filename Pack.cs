@@ -15,7 +15,7 @@ public class Pack {
     public string zipball_url;
     static string Cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Unilume", "packs");
 
-    static WebClient Client() {
+    internal static WebClient Client() {
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         var web = new WebClient();
         web.Headers["User-Agent"] = "Unilume-Resourcepack";
@@ -26,7 +26,7 @@ public class Pack {
         using (var web = Client())
             return new JavaScriptSerializer().Deserialize<Pack>(web.DownloadString(Api));
     }
-    static string Hash(string file) {
+    internal static string Hash(string file) {
         using (var sha = SHA256.Create())
         using (var stream = File.OpenRead(file))
             return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
